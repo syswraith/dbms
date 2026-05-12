@@ -1,0 +1,326 @@
+Question: 
+Problem Statement 1 (CRUD)
+
+Create collection Student with fields as Roll_No, Name, Class, Marks, Address, Enrolled_Courses.
+(Hint: One student can enrol in multiple courses. Use Array to store the names of courses enrolled)
+
+Insert 10 documents in the collection Student. Write the queries for following.
+
+1. List the names of students who have enrolled in the course “DBMS”, “TOC”.
+2. List the Roll numbers and class of students who have marks more than 50 or class as TE.
+3. Update the entire record of roll_no A10.
+4. Display the names of students having 3rd and 4th highest marks.
+5. Delete the records of students having marks less than 20.
+6. Delete only first record from the collection.
+
+---------------------------------------------------------------------
+
+Create collection:
+db.createCollection("Student")
+
+Insert 10 documents:
+db.Student.insertMany([
+  {Roll_No:"A01", Name:"Ravi", Class:"SE", Marks:78, Address:"Pune", Enrolled_Courses:["DBMS","TOC"]},
+  {Roll_No:"A02", Name:"Neha", Class:"TE", Marks:65, Address:"Mumbai", Enrolled_Courses:["OS","DBMS"]},
+  {Roll_No:"A03", Name:"Aman", Class:"SE", Marks:45, Address:"Pune", Enrolled_Courses:["CN","TOC"]},
+  {Roll_No:"A04", Name:"Sara", Class:"BE", Marks:88, Address:"Delhi", Enrolled_Courses:["DBMS","AI"]},
+  {Roll_No:"A05", Name:"Kiran", Class:"TE", Marks:52, Address:"Nashik", Enrolled_Courses:["TOC","CN"]},
+  {Roll_No:"A06", Name:"Isha", Class:"SE", Marks:30, Address:"Pune", Enrolled_Courses:["DBMS"]},
+  {Roll_No:"A07", Name:"Om", Class:"BE", Marks:92, Address:"Nagpur", Enrolled_Courses:["AI","ML"]},
+  {Roll_No:"A08", Name:"Tara", Class:"TE", Marks:41, Address:"Mumbai", Enrolled_Courses:["TOC","OS"]},
+  {Roll_No:"A09", Name:"Vikram", Class:"SE", Marks:55, Address:"Pune", Enrolled_Courses:["DBMS","CN"]},
+  {Roll_No:"A10", Name:"Meera", Class:"TE", Marks:60, Address:"Delhi", Enrolled_Courses:["DBMS","TOC"]}
+])
+
+---------------------------------------------------------------------
+
+query 1:
+db.Student.find({Enrolled_Courses:{$all:["DBMS","TOC"]}},{Name:1,_id:0})
+
+query 2:
+db.Student.find({$or:[{Marks:{$gt:50}},{Class:"TE"}]},{Roll_No:1,Class:1,_id:0})
+
+query 3:
+db.Student.updateOne(
+  {Roll_No:"A10"},
+  {$set:{Name:"UpdatedName",Class:"TE",Marks:75,Address:"Updated",Enrolled_Courses:["DBMS","AI"]}}
+)
+
+query 4:
+db.Student.find({},{Name:1,Marks:1,_id:0}).sort({Marks:-1}).skip(2).limit(2)
+
+query 5:
+db.Student.deleteMany({Marks:{$lt:20}})
+
+query 6:
+db.Student.deleteOne({})
+
+
+Question: 
+Problem Statement 3 (AGGREGATION & INDEXING USING MONGODB)
+
+Create the Collection Student_Data (Student_ID, Student_Name, Department, Marks) and solve the following:
+
+1. Display all Students based on their departments along with an average Marks of a particular department.
+2. Displays the number of Students associated along with a particular department.
+3. Display list of Students with the highest Marks in each Department in descending order of Marks.
+4. Create an index on field Student_ID.
+5. Create an index on fields “Student_Name” and “Department”.
+6. Drop an index on field Student_ID.
+7. Drop an index on fields “Student_Name” and “Department”.
+
+---------------------------------------------------------------------
+
+Create Collection:
+db.createCollection("Student_Data")
+
+Insert Sample Data:
+db.Student_Data.insertMany([
+  {Student_ID: "S01", Student_Name: "Aarav", Department: "CSE", Marks: 85},
+  {Student_ID: "S02", Student_Name: "Neha", Department: "IT", Marks: 78},
+  {Student_ID: "S03", Student_Name: "Rohan", Department: "CSE", Marks: 92},
+  {Student_ID: "S04", Student_Name: "Isha", Department: "ECE", Marks: 67},
+  {Student_ID: "S05", Student_Name: "Karan", Department: "IT", Marks: 88},
+  {Student_ID: "S06", Student_Name: "Meera", Department: "CSE", Marks: 74}
+])
+
+---------------------------------------------------------------------
+
+1. Average Marks per Department:
+db.Student_Data.aggregate([
+  {
+    $group: {
+      _id: "$Department",
+      Average_Marks: { $avg: "$Marks" }
+    }
+  }
+])
+
+---------------------------------------------------------------------
+
+2. Count of Students per Department:
+db.Student_Data.aggregate([
+  {
+    $group: {
+      _id: "$Department",
+      Student_Count: { $sum: 1 }
+    }
+  }
+])
+
+---------------------------------------------------------------------
+
+3. Highest Marks in Each Department (sorted desc within dept):
+db.Student_Data.aggregate([
+  { $sort: { Department: 1, Marks: -1 } },
+  {
+    $group: {
+      _id: "$Department",
+      Top_Student: { $first: "$Student_Name" },
+      Highest_Marks: { $first: "$Marks" }
+    }
+  },
+  { $sort: { Highest_Marks: -1 } }
+])
+
+---------------------------------------------------------------------
+
+4. Create index on Student_ID:
+db.Student_Data.createIndex({ Student_ID: 1 })
+
+---------------------------------------------------------------------
+
+5. Create compound index on Student_Name and Department:
+db.Student_Data.createIndex({ Student_Name: 1, Department: 1 })
+
+---------------------------------------------------------------------
+
+6. Drop index on Student_ID:
+db.Student_Data.dropIndex({ Student_ID: 1 })
+
+---------------------------------------------------------------------
+
+7. Drop index on Student_Name and Department:
+db.Student_Data.dropIndex({ Student_Name: 1, Department: 1 })
+
+Question:
+Problem Statement 9 (CRUD)
+
+Create a collection Social_Media having fields as User_Id, User_Name, No_of_Posts, No_of_Friends, Friends_List, Interests.
+(Hint: Friends_List and Interests can be of array type)
+
+Insert 20 documents in the collection Social_Media. Write queries for following:
+
+1. List all the users from collection Social_Media in formatted manner.
+2. Find all users having number of posts greater than 100.
+3. List the user names and their respective Friends_List
+4. Display the user ids and Friends list of users who have more than 5 friends.
+5. Display all users with number of posts in descending order.
+
+---------------------------------------------------------------------
+
+Create Collection:
+db.createCollection("Social_Media")
+
+Insert 20 documents:
+db.Social_Media.insertMany([
+  {User_Id:"U01", User_Name:"Aarav", No_of_Posts:120, No_of_Friends:6, Friends_List:["U02","U03","U04","U05","U06","U07"], Interests:["AI","Gaming"]},
+  {User_Id:"U02", User_Name:"Neha", No_of_Posts:85, No_of_Friends:4, Friends_List:["U01","U03","U08","U09"], Interests:["Music","Travel"]},
+  {User_Id:"U03", User_Name:"Rohan", No_of_Posts:200, No_of_Friends:8, Friends_List:["U01","U02","U04","U05","U06","U07","U08","U09"], Interests:["Coding","AI"]},
+  {User_Id:"U04", User_Name:"Isha", No_of_Posts:45, No_of_Friends:3, Friends_List:["U01","U03","U05"], Interests:["Dance","Music"]},
+  {User_Id:"U05", User_Name:"Karan", No_of_Posts:150, No_of_Friends:7, Friends_List:["U01","U03","U04","U06","U07","U08","U09"], Interests:["Gaming","Sports"]},
+  {User_Id:"U06", User_Name:"Meera", No_of_Posts:95, No_of_Friends:5, Friends_List:["U01","U03","U05","U07","U08"], Interests:["Reading","AI"]},
+  {User_Id:"U07", User_Name:"Om", No_of_Posts:300, No_of_Friends:10, Friends_List:["U01","U02","U03","U04","U05","U06","U08","U09","U10","U11"], Interests:["Tech","Coding"]},
+  {User_Id:"U08", User_Name:"Tara", No_of_Posts:60, No_of_Friends:2, Friends_List:["U03","U07"], Interests:["Art","Design"]},
+  {User_Id:"U09", User_Name:"Vikram", No_of_Posts:110, No_of_Friends:6, Friends_List:["U01","U02","U03","U05","U06","U07"], Interests:["Sports","Fitness"]},
+  {User_Id:"U10", User_Name:"Sara", No_of_Posts:75, No_of_Friends:4, Friends_List:["U07","U08","U09","U11"], Interests:["Music","Travel"]},
+  {User_Id:"U11", User_Name:"Aryan", No_of_Posts:180, No_of_Friends:9, Friends_List:["U01","U02","U03","U04","U05","U06","U07","U08","U09"], Interests:["AI","Robotics"]},
+  {User_Id:"U12", User_Name:"Diya", No_of_Posts:30, No_of_Friends:1, Friends_List:["U03"], Interests:["Art"]},
+  {User_Id:"U13", User_Name:"Riya", No_of_Posts:140, No_of_Friends:6, Friends_List:["U01","U02","U03","U05","U06","U07"], Interests:["Fashion","Music"]},
+  {User_Id:"U14", User_Name:"Kabir", No_of_Posts:220, No_of_Friends:8, Friends_List:["U01","U02","U03","U04","U05","U06","U07","U08"], Interests:["Coding","Startups"]},
+  {User_Id:"U15", User_Name:"Nisha", No_of_Posts:55, No_of_Friends:3, Friends_List:["U09","U10","U11"], Interests:["Reading","Travel"]},
+  {User_Id:"U16", User_Name:"Dev", No_of_Posts:400, No_of_Friends:12, Friends_List:["U01","U02","U03","U04","U05","U06","U07","U08","U09","U10","U11","U13"], Interests:["AI","ML"]},
+  {User_Id:"U17", User_Name:"Aditi", No_of_Posts:95, No_of_Friends:5, Friends_List:["U03","U05","U07","U09","U11"], Interests:["Music","Dance"]},
+  {User_Id:"U18", User_Name:"Yash", No_of_Posts:130, No_of_Friends:6, Friends_List:["U01","U03","U05","U07","U09","U11"], Interests:["Gaming","Tech"]},
+  {User_Id:"U19", User_Name:"Pooja", No_of_Posts:25, No_of_Friends:2, Friends_List:["U02","U04"], Interests:["Art","Design"]},
+  {User_Id:"U20", User_Name:"Sahil", No_of_Posts:275, No_of_Friends:9, Friends_List:["U01","U02","U03","U05","U06","U07","U09","U11","U13"], Interests:["Startups","Coding"]}
+])
+
+---------------------------------------------------------------------
+
+1. List all users (formatted):
+db.Social_Media.find().pretty()
+
+---------------------------------------------------------------------
+
+2. Users with posts > 100:
+db.Social_Media.find({No_of_Posts:{$gt:100}})
+
+---------------------------------------------------------------------
+
+3. User names and Friends_List:
+db.Social_Media.find({},{User_Name:1,Friends_List:1,_id:0})
+
+---------------------------------------------------------------------
+
+4. Users with more than 5 friends (User_Id + Friends_List):
+db.Social_Media.find(
+  {No_of_Friends:{$gt:5}},
+  {User_Id:1,Friends_List:1,_id:0}
+)
+
+---------------------------------------------------------------------
+
+5. Users sorted by No_of_Posts (descending):
+db.Social_Media.find().sort({No_of_Posts:-1})
+
+Question:
+Problem Statement 18 (INDEXING USING MONGODB)
+
+Create the Collection Movies_Data (Movie_ID, Movie_Name, Director, Genre, BoxOfficeCollection) and solve the following:
+
+1. Create an index on field Movie_ID.
+2. Create an index on fields "Movie_Name" and "Director".
+3. Drop an index on field Movie_ID.
+4. Drop an index on fields "Movie_Name" and "Director".
+
+---------------------------------------------------------------------
+
+Create Collection:
+db.createCollection("Movies_Data")
+
+Sample Insert (optional for testing):
+db.Movies_Data.insertMany([
+  {Movie_ID:"M01", Movie_Name:"Inception", Director:"Nolan", Genre:"Sci-Fi", BoxOfficeCollection:829},
+  {Movie_ID:"M02", Movie_Name:"Interstellar", Director:"Nolan", Genre:"Sci-Fi", BoxOfficeCollection:677},
+  {Movie_ID:"M03", Movie_Name:"Avatar", Director:"Cameron", Genre:"Fantasy", BoxOfficeCollection:2923},
+  {Movie_ID:"M04", Movie_Name:"Titanic", Director:"Cameron", Genre:"Romance", BoxOfficeCollection:2187}
+])
+
+---------------------------------------------------------------------
+
+1. Create index on Movie_ID:
+db.Movies_Data.createIndex({ Movie_ID: 1 })
+
+---------------------------------------------------------------------
+
+2. Create compound index on Movie_Name and Director:
+db.Movies_Data.createIndex({ Movie_Name: 1, Director: 1 })
+
+---------------------------------------------------------------------
+
+3. Drop index on Movie_ID:
+db.Movies_Data.dropIndex({ Movie_ID: 1 })
+
+---------------------------------------------------------------------
+
+4. Drop index on Movie_Name and Director:
+db.Movies_Data.dropIndex({ Movie_Name: 1, Director: 1 })
+
+
+Question:
+Problem Statement 19 (Aggregation)
+
+Create the Collection Movies_Data (Movie_ID, Movie_Name, Director, Genre, BoxOfficeCollection) and solve the following:
+
+1. Display a list stating how many Movies are directed by each “Director”.
+2. Display list of Movies with the highest BoxOfficeCollection in each Genre.
+3. Display list of Movies with the highest BoxOfficeCollection in each Genre in ascending order of BoxOfficeCollection.
+
+---------------------------------------------------------------------
+
+Create Collection:
+db.createCollection("Movies_Data")
+
+Sample Insert:
+db.Movies_Data.insertMany([
+  {Movie_ID:"M01", Movie_Name:"Inception", Director:"Nolan", Genre:"Sci-Fi", BoxOfficeCollection:829},
+  {Movie_ID:"M02", Movie_Name:"Interstellar", Director:"Nolan", Genre:"Sci-Fi", BoxOfficeCollection:677},
+  {Movie_ID:"M03", Movie_Name:"Avatar", Director:"Cameron", Genre:"Fantasy", BoxOfficeCollection:2923},
+  {Movie_ID:"M04", Movie_Name:"Titanic", Director:"Cameron", Genre:"Romance", BoxOfficeCollection:2187},
+  {Movie_ID:"M05", Movie_Name:"Dunkirk", Director:"Nolan", Genre:"War", BoxOfficeCollection:526}
+])
+
+---------------------------------------------------------------------
+
+1. Count of Movies per Director:
+db.Movies_Data.aggregate([
+  {
+    $group: {
+      _id: "$Director",
+      Total_Movies: { $sum: 1 }
+    }
+  }
+])
+
+---------------------------------------------------------------------
+
+2. Highest BoxOfficeCollection per Genre:
+db.Movies_Data.aggregate([
+  { $sort: { Genre: 1, BoxOfficeCollection: -1 } },
+  {
+    $group: {
+      _id: "$Genre",
+      Movie_Name: { $first: "$Movie_Name" },
+      Director: { $first: "$Director" },
+      Max_BoxOfficeCollection: { $first: "$BoxOfficeCollection" }
+    }
+  }
+])
+
+---------------------------------------------------------------------
+
+3. Highest BoxOfficeCollection per Genre (sorted ascending by collection):
+db.Movies_Data.aggregate([
+  { $sort: { Genre: 1, BoxOfficeCollection: -1 } },
+  {
+    $group: {
+      _id: "$Genre",
+      Movie_Name: { $first: "$Movie_Name" },
+      Director: { $first: "$Director" },
+      BoxOfficeCollection: { $first: "$BoxOfficeCollection" }
+    }
+  },
+  { $sort: { BoxOfficeCollection: 1 } }
+])
+
