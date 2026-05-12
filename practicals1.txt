@@ -1,0 +1,1554 @@
+Question: 
+Problem Statement 1 (CRUD)
+
+Create collection Student with fields as Roll_No, Name, Class, Marks, Address, Enrolled_Courses.
+(Hint: One student can enrol in multiple courses. Use Array to store the names of courses enrolled)
+
+Insert 10 documents in the collection Student. Write the queries for following.
+
+1. List the names of students who have enrolled in the course “DBMS”, “TOC”.
+2. List the Roll numbers and class of students who have marks more than 50 or class as TE.
+3. Update the entire record of roll_no A10.
+4. Display the names of students having 3rd and 4th highest marks.
+5. Delete the records of students having marks less than 20.
+6. Delete only first record from the collection.
+
+---------------------------------------------------------------------
+
+Create collection:
+db.createCollection("Student")
+
+Insert 10 documents:
+db.Student.insertMany([
+  {Roll_No:"A01", Name:"Ravi", Class:"SE", Marks:78, Address:"Pune", Enrolled_Courses:["DBMS","TOC"]},
+  {Roll_No:"A02", Name:"Neha", Class:"TE", Marks:65, Address:"Mumbai", Enrolled_Courses:["OS","DBMS"]},
+  {Roll_No:"A03", Name:"Aman", Class:"SE", Marks:45, Address:"Pune", Enrolled_Courses:["CN","TOC"]},
+  {Roll_No:"A04", Name:"Sara", Class:"BE", Marks:88, Address:"Delhi", Enrolled_Courses:["DBMS","AI"]},
+  {Roll_No:"A05", Name:"Kiran", Class:"TE", Marks:52, Address:"Nashik", Enrolled_Courses:["TOC","CN"]},
+  {Roll_No:"A06", Name:"Isha", Class:"SE", Marks:30, Address:"Pune", Enrolled_Courses:["DBMS"]},
+  {Roll_No:"A07", Name:"Om", Class:"BE", Marks:92, Address:"Nagpur", Enrolled_Courses:["AI","ML"]},
+  {Roll_No:"A08", Name:"Tara", Class:"TE", Marks:41, Address:"Mumbai", Enrolled_Courses:["TOC","OS"]},
+  {Roll_No:"A09", Name:"Vikram", Class:"SE", Marks:55, Address:"Pune", Enrolled_Courses:["DBMS","CN"]},
+  {Roll_No:"A10", Name:"Meera", Class:"TE", Marks:60, Address:"Delhi", Enrolled_Courses:["DBMS","TOC"]}
+])
+
+---------------------------------------------------------------------
+
+query 1:
+db.Student.find({Enrolled_Courses:{$all:["DBMS","TOC"]}},{Name:1,_id:0})
+
+query 2:
+db.Student.find({$or:[{Marks:{$gt:50}},{Class:"TE"}]},{Roll_No:1,Class:1,_id:0})
+
+query 3:
+db.Student.updateOne(
+  {Roll_No:"A10"},
+  {$set:{Name:"UpdatedName",Class:"TE",Marks:75,Address:"Updated",Enrolled_Courses:["DBMS","AI"]}}
+)
+
+query 4:
+db.Student.find({},{Name:1,Marks:1,_id:0}).sort({Marks:-1}).skip(2).limit(2)
+
+query 5:
+db.Student.deleteMany({Marks:{$lt:20}})
+
+query 6:
+db.Student.deleteOne({})
+
+
+Question: 
+Problem Statement 3 (AGGREGATION & INDEXING USING MONGODB)
+
+Create the Collection Student_Data (Student_ID, Student_Name, Department, Marks) and solve the following:
+
+1. Display all Students based on their departments along with an average Marks of a particular department.
+2. Displays the number of Students associated along with a particular department.
+3. Display list of Students with the highest Marks in each Department in descending order of Marks.
+4. Create an index on field Student_ID.
+5. Create an index on fields “Student_Name” and “Department”.
+6. Drop an index on field Student_ID.
+7. Drop an index on fields “Student_Name” and “Department”.
+
+---------------------------------------------------------------------
+
+Create Collection:
+db.createCollection("Student_Data")
+
+Insert Sample Data:
+db.Student_Data.insertMany([
+  {Student_ID: "S01", Student_Name: "Aarav", Department: "CSE", Marks: 85},
+  {Student_ID: "S02", Student_Name: "Neha", Department: "IT", Marks: 78},
+  {Student_ID: "S03", Student_Name: "Rohan", Department: "CSE", Marks: 92},
+  {Student_ID: "S04", Student_Name: "Isha", Department: "ECE", Marks: 67},
+  {Student_ID: "S05", Student_Name: "Karan", Department: "IT", Marks: 88},
+  {Student_ID: "S06", Student_Name: "Meera", Department: "CSE", Marks: 74}
+])
+
+---------------------------------------------------------------------
+
+1. Average Marks per Department:
+db.Student_Data.aggregate([
+  {
+    $group: {
+      _id: "$Department",
+      Average_Marks: { $avg: "$Marks" }
+    }
+  }
+])
+
+---------------------------------------------------------------------
+
+2. Count of Students per Department:
+db.Student_Data.aggregate([
+  {
+    $group: {
+      _id: "$Department",
+      Student_Count: { $sum: 1 }
+    }
+  }
+])
+
+---------------------------------------------------------------------
+
+3. Highest Marks in Each Department (sorted desc within dept):
+db.Student_Data.aggregate([
+  { $sort: { Department: 1, Marks: -1 } },
+  {
+    $group: {
+      _id: "$Department",
+      Top_Student: { $first: "$Student_Name" },
+      Highest_Marks: { $first: "$Marks" }
+    }
+  },
+  { $sort: { Highest_Marks: -1 } }
+])
+
+---------------------------------------------------------------------
+
+4. Create index on Student_ID:
+db.Student_Data.createIndex({ Student_ID: 1 })
+
+---------------------------------------------------------------------
+
+5. Create compound index on Student_Name and Department:
+db.Student_Data.createIndex({ Student_Name: 1, Department: 1 })
+
+---------------------------------------------------------------------
+
+6. Drop index on Student_ID:
+db.Student_Data.dropIndex({ Student_ID: 1 })
+
+---------------------------------------------------------------------
+
+7. Drop index on Student_Name and Department:
+db.Student_Data.dropIndex({ Student_Name: 1, Department: 1 })
+
+Question:
+Problem Statement 9 (CRUD)
+
+Create a collection Social_Media having fields as User_Id, User_Name, No_of_Posts, No_of_Friends, Friends_List, Interests.
+(Hint: Friends_List and Interests can be of array type)
+
+Insert 20 documents in the collection Social_Media. Write queries for following:
+
+1. List all the users from collection Social_Media in formatted manner.
+2. Find all users having number of posts greater than 100.
+3. List the user names and their respective Friends_List
+4. Display the user ids and Friends list of users who have more than 5 friends.
+5. Display all users with number of posts in descending order.
+
+---------------------------------------------------------------------
+
+Create Collection:
+db.createCollection("Social_Media")
+
+Insert 20 documents:
+db.Social_Media.insertMany([
+  {User_Id:"U01", User_Name:"Aarav", No_of_Posts:120, No_of_Friends:6, Friends_List:["U02","U03","U04","U05","U06","U07"], Interests:["AI","Gaming"]},
+  {User_Id:"U02", User_Name:"Neha", No_of_Posts:85, No_of_Friends:4, Friends_List:["U01","U03","U08","U09"], Interests:["Music","Travel"]},
+  {User_Id:"U03", User_Name:"Rohan", No_of_Posts:200, No_of_Friends:8, Friends_List:["U01","U02","U04","U05","U06","U07","U08","U09"], Interests:["Coding","AI"]},
+  {User_Id:"U04", User_Name:"Isha", No_of_Posts:45, No_of_Friends:3, Friends_List:["U01","U03","U05"], Interests:["Dance","Music"]},
+  {User_Id:"U05", User_Name:"Karan", No_of_Posts:150, No_of_Friends:7, Friends_List:["U01","U03","U04","U06","U07","U08","U09"], Interests:["Gaming","Sports"]},
+  {User_Id:"U06", User_Name:"Meera", No_of_Posts:95, No_of_Friends:5, Friends_List:["U01","U03","U05","U07","U08"], Interests:["Reading","AI"]},
+  {User_Id:"U07", User_Name:"Om", No_of_Posts:300, No_of_Friends:10, Friends_List:["U01","U02","U03","U04","U05","U06","U08","U09","U10","U11"], Interests:["Tech","Coding"]},
+  {User_Id:"U08", User_Name:"Tara", No_of_Posts:60, No_of_Friends:2, Friends_List:["U03","U07"], Interests:["Art","Design"]},
+  {User_Id:"U09", User_Name:"Vikram", No_of_Posts:110, No_of_Friends:6, Friends_List:["U01","U02","U03","U05","U06","U07"], Interests:["Sports","Fitness"]},
+  {User_Id:"U10", User_Name:"Sara", No_of_Posts:75, No_of_Friends:4, Friends_List:["U07","U08","U09","U11"], Interests:["Music","Travel"]},
+  {User_Id:"U11", User_Name:"Aryan", No_of_Posts:180, No_of_Friends:9, Friends_List:["U01","U02","U03","U04","U05","U06","U07","U08","U09"], Interests:["AI","Robotics"]},
+  {User_Id:"U12", User_Name:"Diya", No_of_Posts:30, No_of_Friends:1, Friends_List:["U03"], Interests:["Art"]},
+  {User_Id:"U13", User_Name:"Riya", No_of_Posts:140, No_of_Friends:6, Friends_List:["U01","U02","U03","U05","U06","U07"], Interests:["Fashion","Music"]},
+  {User_Id:"U14", User_Name:"Kabir", No_of_Posts:220, No_of_Friends:8, Friends_List:["U01","U02","U03","U04","U05","U06","U07","U08"], Interests:["Coding","Startups"]},
+  {User_Id:"U15", User_Name:"Nisha", No_of_Posts:55, No_of_Friends:3, Friends_List:["U09","U10","U11"], Interests:["Reading","Travel"]},
+  {User_Id:"U16", User_Name:"Dev", No_of_Posts:400, No_of_Friends:12, Friends_List:["U01","U02","U03","U04","U05","U06","U07","U08","U09","U10","U11","U13"], Interests:["AI","ML"]},
+  {User_Id:"U17", User_Name:"Aditi", No_of_Posts:95, No_of_Friends:5, Friends_List:["U03","U05","U07","U09","U11"], Interests:["Music","Dance"]},
+  {User_Id:"U18", User_Name:"Yash", No_of_Posts:130, No_of_Friends:6, Friends_List:["U01","U03","U05","U07","U09","U11"], Interests:["Gaming","Tech"]},
+  {User_Id:"U19", User_Name:"Pooja", No_of_Posts:25, No_of_Friends:2, Friends_List:["U02","U04"], Interests:["Art","Design"]},
+  {User_Id:"U20", User_Name:"Sahil", No_of_Posts:275, No_of_Friends:9, Friends_List:["U01","U02","U03","U05","U06","U07","U09","U11","U13"], Interests:["Startups","Coding"]}
+])
+
+---------------------------------------------------------------------
+
+1. List all users (formatted):
+db.Social_Media.find().pretty()
+
+---------------------------------------------------------------------
+
+2. Users with posts > 100:
+db.Social_Media.find({No_of_Posts:{$gt:100}})
+
+---------------------------------------------------------------------
+
+3. User names and Friends_List:
+db.Social_Media.find({},{User_Name:1,Friends_List:1,_id:0})
+
+---------------------------------------------------------------------
+
+4. Users with more than 5 friends (User_Id + Friends_List):
+db.Social_Media.find(
+  {No_of_Friends:{$gt:5}},
+  {User_Id:1,Friends_List:1,_id:0}
+)
+
+---------------------------------------------------------------------
+
+5. Users sorted by No_of_Posts (descending):
+db.Social_Media.find().sort({No_of_Posts:-1})
+
+Question:
+Problem Statement 18 (INDEXING USING MONGODB)
+
+Create the Collection Movies_Data (Movie_ID, Movie_Name, Director, Genre, BoxOfficeCollection) and solve the following:
+
+1. Create an index on field Movie_ID.
+2. Create an index on fields "Movie_Name" and "Director".
+3. Drop an index on field Movie_ID.
+4. Drop an index on fields "Movie_Name" and "Director".
+
+---------------------------------------------------------------------
+
+Create Collection:
+db.createCollection("Movies_Data")
+
+Sample Insert (optional for testing):
+db.Movies_Data.insertMany([
+  {Movie_ID:"M01", Movie_Name:"Inception", Director:"Nolan", Genre:"Sci-Fi", BoxOfficeCollection:829},
+  {Movie_ID:"M02", Movie_Name:"Interstellar", Director:"Nolan", Genre:"Sci-Fi", BoxOfficeCollection:677},
+  {Movie_ID:"M03", Movie_Name:"Avatar", Director:"Cameron", Genre:"Fantasy", BoxOfficeCollection:2923},
+  {Movie_ID:"M04", Movie_Name:"Titanic", Director:"Cameron", Genre:"Romance", BoxOfficeCollection:2187}
+])
+
+---------------------------------------------------------------------
+
+1. Create index on Movie_ID:
+db.Movies_Data.createIndex({ Movie_ID: 1 })
+
+---------------------------------------------------------------------
+
+2. Create compound index on Movie_Name and Director:
+db.Movies_Data.createIndex({ Movie_Name: 1, Director: 1 })
+
+---------------------------------------------------------------------
+
+3. Drop index on Movie_ID:
+db.Movies_Data.dropIndex({ Movie_ID: 1 })
+
+---------------------------------------------------------------------
+
+4. Drop index on Movie_Name and Director:
+db.Movies_Data.dropIndex({ Movie_Name: 1, Director: 1 })
+
+
+Question:
+Problem Statement 19 (Aggregation)
+
+Create the Collection Movies_Data (Movie_ID, Movie_Name, Director, Genre, BoxOfficeCollection) and solve the following:
+
+1. Display a list stating how many Movies are directed by each “Director”.
+2. Display list of Movies with the highest BoxOfficeCollection in each Genre.
+3. Display list of Movies with the highest BoxOfficeCollection in each Genre in ascending order of BoxOfficeCollection.
+
+---------------------------------------------------------------------
+
+Create Collection:
+db.createCollection("Movies_Data")
+
+Sample Insert:
+db.Movies_Data.insertMany([
+  {Movie_ID:"M01", Movie_Name:"Inception", Director:"Nolan", Genre:"Sci-Fi", BoxOfficeCollection:829},
+  {Movie_ID:"M02", Movie_Name:"Interstellar", Director:"Nolan", Genre:"Sci-Fi", BoxOfficeCollection:677},
+  {Movie_ID:"M03", Movie_Name:"Avatar", Director:"Cameron", Genre:"Fantasy", BoxOfficeCollection:2923},
+  {Movie_ID:"M04", Movie_Name:"Titanic", Director:"Cameron", Genre:"Romance", BoxOfficeCollection:2187},
+  {Movie_ID:"M05", Movie_Name:"Dunkirk", Director:"Nolan", Genre:"War", BoxOfficeCollection:526}
+])
+
+---------------------------------------------------------------------
+
+1. Count of Movies per Director:
+db.Movies_Data.aggregate([
+  {
+    $group: {
+      _id: "$Director",
+      Total_Movies: { $sum: 1 }
+    }
+  }
+])
+
+---------------------------------------------------------------------
+
+2. Highest BoxOfficeCollection per Genre:
+db.Movies_Data.aggregate([
+  { $sort: { Genre: 1, BoxOfficeCollection: -1 } },
+  {
+    $group: {
+      _id: "$Genre",
+      Movie_Name: { $first: "$Movie_Name" },
+      Director: { $first: "$Director" },
+      Max_BoxOfficeCollection: { $first: "$BoxOfficeCollection" }
+    }
+  }
+])
+
+---------------------------------------------------------------------
+
+3. Highest BoxOfficeCollection per Genre (sorted ascending by collection):
+db.Movies_Data.aggregate([
+  { $sort: { Genre: 1, BoxOfficeCollection: -1 } },
+  {
+    $group: {
+      _id: "$Genre",
+      Movie_Name: { $first: "$Movie_Name" },
+      Director: { $first: "$Director" },
+      BoxOfficeCollection: { $first: "$BoxOfficeCollection" }
+    }
+  },
+  { $sort: { BoxOfficeCollection: 1 } }
+])
+
+Question:
+Problem Statement 2 (DDL USING MYSQL)
+
+Create following tables using a given schema and insert appropriate data into the same:
+
+Customer (CustID, Name, Cust_Address, Phone_no, Email_ID, Age)
+Branch (Branch_ID, Branch_Name, Address)
+Account (Account_no, Branch_ID, CustID, open_date, Account_type, Balance)
+
+1. Create the tables with referential integrity.
+2. Draw the ER diagram for the same.
+3. Create a View as Saving account displaying the customer details with the open date as 16/8/2018.
+4. Update the View with Cust_Address as Pune for CustID = 103.
+5. Create a View as Loan account displaying the customer details with the open date as 16/2/2018.
+6. Create an Index on primary key column of table Customer.
+7. Create an Index on primary key column of table Branch.
+8. Create a sequence on Customer Table.
+9. Create synonym ‘Cust_info’ for branch table.
+
+---------------------------------------------------------------------
+
+1. CREATE TABLES (WITH REFERENTIAL INTEGRITY)
+
+CREATE TABLE Customer (
+  CustID INT PRIMARY KEY,
+  Name VARCHAR(100),
+  Cust_Address VARCHAR(150),
+  Phone_no VARCHAR(15),
+  Email_ID VARCHAR(100),
+  Age INT
+);
+
+CREATE TABLE Branch (
+  Branch_ID INT PRIMARY KEY,
+  Branch_Name VARCHAR(100),
+  Address VARCHAR(150)
+);
+
+CREATE TABLE Account (
+  Account_no INT PRIMARY KEY,
+  Branch_ID INT,
+  CustID INT,
+  open_date DATE,
+  Account_type VARCHAR(50),
+  Balance DECIMAL(10,2),
+  FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+  FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+---------------------------------------------------------------------
+
+2. ER DIAGRAM (TEXT REPRESENTATION)
+
+Customer (CustID) ─────< Account >───── Branch (Branch_ID)
+
+Relationship:
+- One Customer can have many Accounts
+- One Branch can have many Accounts
+- Account is the linking entity between Customer and Branch
+
+---------------------------------------------------------------------
+
+3. VIEW: Saving Accounts (open_date = 16/08/2018)
+
+CREATE VIEW Saving_Accounts AS
+SELECT c.CustID, c.Name, c.Cust_Address, a.Account_no, a.open_date, a.Account_type, a.Balance
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Account_type = 'Saving'
+AND a.open_date = '2018-08-16';
+
+---------------------------------------------------------------------
+
+4. UPDATE VIEW (Cust_Address = Pune for CustID = 103)
+
+UPDATE Customer
+SET Cust_Address = 'Pune'
+WHERE CustID = 103;
+
+---------------------------------------------------------------------
+
+5. VIEW: Loan Accounts (open_date = 16/02/2018)
+
+CREATE VIEW Loan_Accounts AS
+SELECT c.CustID, c.Name, c.Cust_Address, a.Account_no, a.open_date, a.Account_type, a.Balance
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Account_type = 'Loan'
+AND a.open_date = '2018-02-16';
+
+---------------------------------------------------------------------
+
+6. INDEX on Customer primary key
+
+CREATE INDEX idx_customer_id ON Customer(CustID);
+
+---------------------------------------------------------------------
+
+7. INDEX on Branch primary key
+
+CREATE INDEX idx_branch_id ON Branch(Branch_ID);
+
+---------------------------------------------------------------------
+
+8. SEQUENCE on Customer Table
+(MySQL alternative using AUTO_INCREMENT concept)
+
+ALTER TABLE Customer
+MODIFY CustID INT AUTO_INCREMENT;
+
+---------------------------------------------------------------------
+
+9. SYNONYM for Branch table
+(MySQL does NOT support SYNONYM; use VIEW instead)
+
+CREATE VIEW Cust_info AS
+SELECT * FROM Branch;
+
+Question:
+
+Problem Statement 4 (DML USING MYSQL)
+Create following tables using a given schema and insert appropriate data into the same:
+
+Customer (CustID, Name, Cust_Address, Phone_no, Age)
+Branch (Branch_ID, Branch_Name, Address)
+Account (Account_no, Branch_ID, CustID, date_open, Account_type, Balance)
+
+1. Add the column “Email_Address” in Customer table.
+2. Change the name of column “Email_Address” to “Email_ID” in Customer table.
+3. Display the customer details with highest balance in the account.
+4. Display the customer details with lowest balance for account type = “Saving Account”.
+5. Display the customer details that live in Pune and have age greater than 35.
+6. Display the Cust_ID, Name and Age of the customer in ascending order of their age.
+7. Display the Name and Branch ID of the customer group by the Account_type.
+
+---------------------------------------------------------------------
+
+CREATE TABLES:
+
+CREATE TABLE Customer (
+  CustID INT PRIMARY KEY,
+  Name VARCHAR(100),
+  Cust_Address VARCHAR(150),
+  Phone_no VARCHAR(15),
+  Age INT
+);
+
+CREATE TABLE Branch (
+  Branch_ID INT PRIMARY KEY,
+  Branch_Name VARCHAR(100),
+  Address VARCHAR(150)
+);
+
+CREATE TABLE Account (
+  Account_no INT PRIMARY KEY,
+  Branch_ID INT,
+  CustID INT,
+  date_open DATE,
+  Account_type VARCHAR(50),
+  Balance DECIMAL(10,2),
+  FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+  FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+---------------------------------------------------------------------
+
+1. ADD COLUMN Email_Address:
+ALTER TABLE Customer
+ADD Email_Address VARCHAR(100);
+
+---------------------------------------------------------------------
+
+2. RENAME COLUMN Email_Address TO Email_ID:
+ALTER TABLE Customer
+CHANGE Email_Address Email_ID VARCHAR(100);
+
+---------------------------------------------------------------------
+
+3. CUSTOMER WITH HIGHEST BALANCE:
+SELECT c.*
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Balance = (SELECT MAX(Balance) FROM Account);
+
+---------------------------------------------------------------------
+
+4. LOWEST BALANCE (SAVING ACCOUNT):
+SELECT c.*
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Account_type = 'Saving Account'
+AND a.Balance = (SELECT MIN(Balance)
+                 FROM Account
+                 WHERE Account_type = 'Saving Account');
+
+---------------------------------------------------------------------
+
+5. PUNE + AGE > 35:
+SELECT *
+FROM Customer
+WHERE Cust_Address = 'Pune'
+AND Age > 35;
+
+---------------------------------------------------------------------
+
+6. SORT BY AGE:
+SELECT CustID, Name, Age
+FROM Customer
+ORDER BY Age ASC;
+
+---------------------------------------------------------------------
+
+7. NAME + BRANCH_ID GROUPED BY ACCOUNT_TYPE:
+SELECT c.Name, a.Branch_ID, a.Account_type
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+GROUP BY a.Account_type, c.Name, a.Branch_ID;
+
+---------------------------------------------------------------------
+
+---------------------------------------------------------------------
+Problem Statement 5 (PROCEDURES)
+
+Employee (emp_id, dept_id, emp_name, DoJ, salary, commission, job_title)
+
+1. Commission rules:
+- salary > 10000 → 0.4%
+- salary < 10000 AND experience > 10 years → 0.35%
+- salary < 3000 → 0.25%
+- else → 0.15%
+
+---------------------------------------------------------------------
+
+CREATE TABLE Employee (
+  emp_id INT PRIMARY KEY,
+  dept_id INT,
+  emp_name VARCHAR(100),
+  DoJ DATE,
+  salary DECIMAL(10,2),
+  commission DECIMAL(10,4),
+  job_title VARCHAR(100)
+);
+
+---------------------------------------------------------------------
+
+STORED PROCEDURE:
+
+DELIMITER //
+
+CREATE PROCEDURE UpdateCommission()
+BEGIN
+  UPDATE Employee
+  SET commission =
+    CASE
+      WHEN salary > 10000 THEN salary * 0.004
+      WHEN salary < 3000 THEN salary * 0.0025
+      WHEN salary < 10000 AND TIMESTAMPDIFF(YEAR, DoJ, CURDATE()) > 10
+        THEN salary * 0.0035
+      ELSE salary * 0.0015
+    END;
+END //
+
+DELIMITER ;
+
+---------------------------------------------------------------------
+
+CALL PROCEDURE:
+CALL UpdateCommission();
+
+Question:
+
+Problem Statement 6 (FUNCTIONS)
+
+Employee( emp_id, dept_id, emp_name, DoJ, salary, commission, job_title)
+Departments(Department_id, Department_name, Manager_id, Location_id)
+
+Write a PL/SQL Function that takes emp_id, emp_name, department ID and returns the name of the manager of the department.
+
+---------------------------------------------------------------------
+
+CREATE TABLES:
+
+CREATE TABLE Manager (
+  Manager_id INT PRIMARY KEY,
+  Manager_name VARCHAR(100)
+);
+
+CREATE TABLE Departments (
+  Department_id INT PRIMARY KEY,
+  Department_name VARCHAR(100),
+  Manager_id INT,
+  Location_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id)
+);
+
+---------------------------------------------------------------------
+
+FUNCTION:
+
+DELIMITER //
+
+CREATE FUNCTION GetManagerName(
+  p_emp_id INT,
+  p_emp_name VARCHAR(100),
+  p_dept_id INT
+)
+RETURNS VARCHAR(100)
+DETERMINISTIC
+BEGIN
+  DECLARE mgr_name VARCHAR(100);
+
+  SELECT Manager_name
+  INTO mgr_name
+  FROM Manager m
+  JOIN Departments d ON m.Manager_id = d.Manager_id
+  WHERE d.Department_id = p_dept_id;
+
+  RETURN mgr_name;
+END //
+
+DELIMITER ;
+
+---------------------------------------------------------------------
+
+
+Problem Statement 7 (JOINS & SUBQUERIES USING MYSQL)
+
+Schema:
+
+Employee (Employee_id, First_name, last_name, hire_date, salary, Job_title, manager_id, department_id)
+Departments(Department_id, Department_name, Manager_id, Location_id)
+Locations(location_id, street_address, postal_code, city, state, country_id)
+Manager(Manager_id, Manager_name)
+
+---------------------------------------------------------------------
+
+CREATE TABLES (WITH REFERENTIAL INTEGRITY):
+
+CREATE TABLE Locations (
+  location_id INT PRIMARY KEY,
+  street_address VARCHAR(150),
+  postal_code VARCHAR(20),
+  city VARCHAR(100),
+  state VARCHAR(100),
+  country_id VARCHAR(10)
+);
+
+CREATE TABLE Manager (
+  Manager_id INT PRIMARY KEY,
+  Manager_name VARCHAR(100)
+);
+
+CREATE TABLE Departments (
+  Department_id INT PRIMARY KEY,
+  Department_name VARCHAR(100),
+  Manager_id INT,
+  Location_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Location_id) REFERENCES Locations(location_id)
+);
+
+CREATE TABLE Employee (
+  Employee_id INT PRIMARY KEY,
+  First_name VARCHAR(100),
+  Last_name VARCHAR(100),
+  hire_date DATE,
+  salary DECIMAL(10,2),
+  Job_title VARCHAR(100),
+  manager_id INT,
+  department_id INT,
+  FOREIGN KEY (manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (department_id) REFERENCES Departments(Department_id)
+);
+
+---------------------------------------------------------------------
+
+1. Employees with salary higher than 'Singh':
+
+SELECT First_name, Last_name, salary
+FROM Employee
+WHERE salary >
+  (SELECT salary FROM Employee WHERE Last_name = 'Singh');
+
+---------------------------------------------------------------------
+
+2. Employees with manager + US department:
+
+SELECT e.First_name, e.Last_name
+FROM Employee e
+JOIN Departments d ON e.department_id = d.Department_id
+JOIN Locations l ON d.Location_id = l.location_id
+WHERE e.manager_id IS NOT NULL
+AND l.country_id = 'US';
+
+---------------------------------------------------------------------
+
+3. Salary greater than average salary:
+
+SELECT First_name, Last_name, salary
+FROM Employee
+WHERE salary > (SELECT AVG(salary) FROM Employee);
+
+---------------------------------------------------------------------
+
+4. Employee with manager details:
+
+SELECT e.Employee_id,
+       e.Last_name,
+       e.manager_id,
+       m.Manager_name
+FROM Employee e
+JOIN Manager m ON e.manager_id = m.Manager_id;
+
+---------------------------------------------------------------------
+
+5. Employees hired after 'Jones':
+
+SELECT First_name, Last_name, hire_date
+FROM Employee
+WHERE hire_date >
+  (SELECT hire_date FROM Employee WHERE Last_name = 'Jones');
+
+---------------------------------------------------------------------
+
+
+Problem Statement 8 (CURSORS - PL/SQL)
+
+Employee (Emp_id, Emp_Name, Salary)
+
+---------------------------------------------------------------------
+
+1. EXPLICIT CURSOR (salary > 50000):
+
+DELIMITER //
+
+CREATE PROCEDURE ShowHighSalaryEmployees()
+BEGIN
+  DECLARE v_id INT;
+  DECLARE v_name VARCHAR(100);
+  DECLARE v_salary DECIMAL(10,2);
+  DECLARE done INT DEFAULT 0;
+
+  DECLARE emp_cur CURSOR FOR
+    SELECT Emp_id, Emp_Name, Salary
+    FROM Employee
+    WHERE Salary > 50000;
+
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+  OPEN emp_cur;
+
+  emp_loop: LOOP
+    FETCH emp_cur INTO v_id, v_name, v_salary;
+    IF done = 1 THEN
+      LEAVE emp_loop;
+    END IF;
+    SELECT v_id, v_name, v_salary;
+  END LOOP;
+
+  CLOSE emp_cur;
+END //
+
+DELIMITER ;
+
+CALL ShowHighSalaryEmployees();
+
+---------------------------------------------------------------------
+
+2. IMPLICIT CURSOR (COUNT ROWS):
+
+DELIMITER //
+
+CREATE PROCEDURE CountEmployees()
+BEGIN
+  DECLARE v_count INT;
+
+  SELECT COUNT(*) INTO v_count FROM Employee;
+
+  SELECT v_count AS Total_Employees;
+END //
+
+DELIMITER ;
+
+CALL CountEmployees();
+
+Question:
+
+Problem Statement 10 (DDL USING MYSQL)
+
+Create following tables using a given schema and insert appropriate data into the same:
+
+Customer (CustID, Name, Cust_Address, Phone_no, Email_ID, Age)
+Branch (Branch_ID, Branch_Name, Address)
+Account (Account_no, Branch_ID, CustID, date_open, Account_type, Balance)
+
+1. Create the tables with referential integrity.
+2. Draw the ER diagram for the same.
+3. Create an Index on primary key column of table Account.
+4. Create the view as Customer_Info displaying the customer details for age less than 45.
+5. Update the View with open date as 16/4/2017.
+6. Create a sequence on Branch table.
+7. Create synonym ‘Branch_info’ for branch table.
+
+---------------------------------------------------------------------
+
+1. CREATE TABLES (WITH REFERENTIAL INTEGRITY)
+
+CREATE TABLE Customer (
+  CustID INT PRIMARY KEY,
+  Name VARCHAR(100),
+  Cust_Address VARCHAR(150),
+  Phone_no VARCHAR(15),
+  Email_ID VARCHAR(100),
+  Age INT
+);
+
+CREATE TABLE Branch (
+  Branch_ID INT PRIMARY KEY,
+  Branch_Name VARCHAR(100),
+  Address VARCHAR(150)
+);
+
+CREATE TABLE Account (
+  Account_no INT PRIMARY KEY,
+  Branch_ID INT,
+  CustID INT,
+  date_open DATE,
+  Account_type VARCHAR(50),
+  Balance DECIMAL(10,2),
+  FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+  FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+---------------------------------------------------------------------
+
+2. ER DIAGRAM (TEXT)
+
+Customer (CustID) ───< Account >─── Branch (Branch_ID)
+
+Relationships:
+- Customer 1 → many Accounts
+- Branch 1 → many Accounts
+
+---------------------------------------------------------------------
+
+3. INDEX on Account primary key:
+
+CREATE INDEX idx_account_no ON Account(Account_no);
+
+---------------------------------------------------------------------
+
+4. VIEW: Customer_Info (Age < 45)
+
+CREATE VIEW Customer_Info AS
+SELECT *
+FROM Customer
+WHERE Age < 45;
+
+---------------------------------------------------------------------
+
+5. UPDATE VIEW (open_date = 16/04/2017)
+
+UPDATE Account
+SET date_open = '2017-04-16'
+WHERE CustID IN (SELECT CustID FROM Customer_Info);
+
+---------------------------------------------------------------------
+
+6. SEQUENCE on Branch table (MySQL equivalent)
+
+ALTER TABLE Branch
+MODIFY Branch_ID INT AUTO_INCREMENT;
+
+---------------------------------------------------------------------
+
+7. SYNONYM for Branch table (MySQL workaround using VIEW)
+
+CREATE VIEW Branch_info AS
+SELECT * FROM Branch;
+
+---------------------------------------------------------------------
+
+
+Problem Statement 11 (TRIGGERS - PL/SQL)
+
+Employee( emp_id, dept_id, emp_name, DoJ, salary, commission, job_title)
+
+---------------------------------------------------------------------
+
+1. TRIGGER: Prevent salary decrease
+
+DELIMITER //
+
+CREATE TRIGGER trg_no_salary_decrease
+BEFORE UPDATE ON Employee
+FOR EACH ROW
+BEGIN
+  IF NEW.salary < OLD.salary THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Salary cannot be decreased';
+  END IF;
+END //
+
+DELIMITER ;
+
+---------------------------------------------------------------------
+
+2. TRIGGER: Job history logging
+
+Job_history(Employee_id, old_job_title, old_dept_id, start_date, end_date)
+
+CREATE TABLE Job_history (
+  Employee_id INT,
+  old_job_title VARCHAR(100),
+  old_dept_id INT,
+  start_date DATE,
+  end_date DATE
+);
+
+---------------------------------------------------------------------
+
+DELIMITER //
+
+CREATE TRIGGER trg_job_change
+AFTER UPDATE ON Employee
+FOR EACH ROW
+BEGIN
+  IF NEW.job_title <> OLD.job_title THEN
+    INSERT INTO Job_history (
+      Employee_id,
+      old_job_title,
+      old_dept_id,
+      start_date,
+      end_date
+    )
+    VALUES (
+      OLD.emp_id,
+      OLD.job_title,
+      OLD.dept_id,
+      OLD.DoJ,
+      NOW()
+    );
+  END IF;
+END //
+
+DELIMITER ;
+
+Question:
+
+Problem Statement 12 (DML USING MYSQL)
+
+Create following tables using a given schema and insert appropriate data into the same:
+
+Customer (CustID, Name, Cust_Address, Phone_no, Email_ID, Age)
+Branch (Branch_ID, Branch_Name, Address)
+Account (Account_no, Branch_ID, CustID, date_open, Account_type, Balance)
+
+1. Modify the size of column “Email_Address” to 20 in Customer table.
+2. Change the column “Email_Address” to Not Null in Customer table.
+3. Display the total customers with the balance > 50,000 Rs.
+4. Display average balance for account type = "Saving Account".
+5. Display the customer details that lives in Pune or name starts with ‘A’.
+6. Create a table Saving_Account with (Account_no, Branch_ID, CustID, date_open, Balance) using Account Table.
+7. Display the customer details Age wise with balance >= 20,000 Rs.
+
+---------------------------------------------------------------------
+
+CREATE TABLES:
+
+CREATE TABLE Customer (
+  CustID INT PRIMARY KEY,
+  Name VARCHAR(100),
+  Cust_Address VARCHAR(150),
+  Phone_no VARCHAR(15),
+  Email_Address VARCHAR(100),
+  Age INT
+);
+
+CREATE TABLE Branch (
+  Branch_ID INT PRIMARY KEY,
+  Branch_Name VARCHAR(100),
+  Address VARCHAR(150)
+);
+
+CREATE TABLE Account (
+  Account_no INT PRIMARY KEY,
+  Branch_ID INT,
+  CustID INT,
+  date_open DATE,
+  Account_type VARCHAR(50),
+  Balance DECIMAL(10,2),
+  FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+  FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+---------------------------------------------------------------------
+
+1. MODIFY COLUMN SIZE:
+ALTER TABLE Customer
+MODIFY Email_Address VARCHAR(20);
+
+---------------------------------------------------------------------
+
+2. SET NOT NULL:
+ALTER TABLE Customer
+MODIFY Email_Address VARCHAR(20) NOT NULL;
+
+---------------------------------------------------------------------
+
+3. TOTAL CUSTOMERS WITH BALANCE > 50000:
+SELECT COUNT(DISTINCT c.CustID)
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Balance > 50000;
+
+---------------------------------------------------------------------
+
+4. AVERAGE BALANCE (SAVING ACCOUNT):
+SELECT AVG(Balance)
+FROM Account
+WHERE Account_type = 'Saving Account';
+
+---------------------------------------------------------------------
+
+5. PUNE OR NAME STARTS WITH A:
+SELECT *
+FROM Customer
+WHERE Cust_Address = 'Pune'
+OR Name LIKE 'A%';
+
+---------------------------------------------------------------------
+
+6. CREATE SAVING_ACCOUNT TABLE FROM ACCOUNT:
+
+CREATE TABLE Saving_Account AS
+SELECT Account_no, Branch_ID, CustID, date_open, Balance
+FROM Account
+WHERE Account_type = 'Saving Account';
+
+---------------------------------------------------------------------
+
+7. AGE WISE CUSTOMER DETAILS WITH BALANCE >= 20000:
+
+SELECT c.*, a.Balance
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Balance >= 20000
+ORDER BY c.Age;
+
+---------------------------------------------------------------------
+
+
+Problem Statement 13 (CURSORS - PRODUCTS)
+
+Products(Product_id, Product_Name, Product_Type, Price)
+
+---------------------------------------------------------------------
+
+CREATE TABLE Products (
+  Product_id INT PRIMARY KEY,
+  Product_Name VARCHAR(100),
+  Product_Type VARCHAR(50),
+  Price DECIMAL(10,2)
+);
+
+---------------------------------------------------------------------
+
+1. PARAMETERIZED CURSOR (price range + Apparel):
+
+DELIMITER //
+
+CREATE PROCEDURE GetApparelByPriceRange(
+  IN p_min INT,
+  IN p_max INT
+)
+BEGIN
+  DECLARE v_id INT;
+  DECLARE v_name VARCHAR(100);
+  DECLARE done INT DEFAULT 0;
+
+  DECLARE prod_cur CURSOR FOR
+    SELECT Product_id, Product_Name
+    FROM Products
+    WHERE Price BETWEEN p_min AND p_max
+    AND Product_Type = 'Apparel';
+
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+  OPEN prod_cur;
+
+  prod_loop: LOOP
+    FETCH prod_cur INTO v_id, v_name;
+    IF done = 1 THEN
+      LEAVE prod_loop;
+    END IF;
+    SELECT v_id, v_name;
+  END LOOP;
+
+  CLOSE prod_cur;
+END //
+
+DELIMITER ;
+
+CALL GetApparelByPriceRange(500, 3000);
+
+---------------------------------------------------------------------
+
+2. EXPLICIT CURSOR (price > 5000):
+
+DELIMITER //
+
+CREATE PROCEDURE ShowExpensiveProducts()
+BEGIN
+  DECLARE v_name VARCHAR(100);
+  DECLARE v_price DECIMAL(10,2);
+  DECLARE done INT DEFAULT 0;
+
+  DECLARE c1 CURSOR FOR
+    SELECT Product_Name, Price
+    FROM Products
+    WHERE Price > 5000;
+
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+  OPEN c1;
+
+  c1_loop: LOOP
+    FETCH c1 INTO v_name, v_price;
+    IF done = 1 THEN
+      LEAVE c1_loop;
+    END IF;
+    SELECT v_name, v_price;
+  END LOOP;
+
+  CLOSE c1;
+END //
+
+DELIMITER ;
+
+CALL ShowExpensiveProducts();
+
+---------------------------------------------------------------------
+
+3. IMPLICIT CURSOR (UPDATE + COUNT):
+
+DELIMITER //
+
+CREATE PROCEDURE UpdateAllPrices()
+BEGIN
+  DECLARE v_row_count INT;
+
+  UPDATE Products
+  SET Price = Price + 1000;
+
+  SET v_row_count = ROW_COUNT();
+  SELECT CONCAT(v_row_count, ' rows updated') AS Result;
+END //
+
+DELIMITER ;
+
+CALL UpdateAllPrices();
+
+---------------------------------------------------------------------
+
+
+Problem Statement 14 (JOINS & SUBQUERIES USING MYSQL)
+
+---------------------------------------------------------------------
+
+CREATE TABLES (WITH REFERENTIAL INTEGRITY):
+
+CREATE TABLE Locations (
+  Location_id INT PRIMARY KEY,
+  Street_address VARCHAR(150),
+  Postal_code VARCHAR(20),
+  city VARCHAR(100),
+  state VARCHAR(100),
+  Country_id VARCHAR(10)
+);
+
+CREATE TABLE Manager (
+  Manager_id INT PRIMARY KEY,
+  Manager_name VARCHAR(100)
+);
+
+CREATE TABLE Departments (
+  Department_id INT PRIMARY KEY,
+  Department_name VARCHAR(100),
+  Manager_id INT,
+  Location_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Location_id) REFERENCES Locations(Location_id)
+);
+
+CREATE TABLE Employee (
+  Employee_id INT PRIMARY KEY,
+  First_name VARCHAR(100),
+  Last_name VARCHAR(100),
+  Hire_date DATE,
+  Salary DECIMAL(10,2),
+  Job_title VARCHAR(100),
+  Manager_id INT,
+  Department_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Department_id) REFERENCES Departments(Department_id)
+);
+
+---------------------------------------------------------------------
+
+1. IT departments + above average salary:
+
+SELECT First_name, Last_name, Salary
+FROM Employee
+WHERE Salary > (SELECT AVG(Salary) FROM Employee)
+AND Department_id IN (
+  SELECT Department_id
+  FROM Departments
+  WHERE Department_name LIKE '%IT%'
+);
+
+---------------------------------------------------------------------
+
+2. Salary equals minimum salary:
+
+SELECT First_name, Last_name, Salary
+FROM Employee
+WHERE Salary = (SELECT MIN(Salary) FROM Employee);
+
+---------------------------------------------------------------------
+
+3. Above department average salary:
+
+SELECT Employee_id, First_name, Last_name, Salary
+FROM Employee e
+WHERE Salary > (
+  SELECT AVG(Salary)
+  FROM Employee
+  WHERE Department_id = e.Department_id
+);
+
+---------------------------------------------------------------------
+
+4. Department name + manager + city:
+
+SELECT d.Department_name, m.Manager_name, l.city
+FROM Departments d
+JOIN Manager m ON d.Manager_id = m.Manager_id
+JOIN Locations l ON d.Location_id = l.Location_id;
+
+---------------------------------------------------------------------
+
+5. Managers with experience > 15 years:
+
+SELECT First_name, Last_name, Hire_date, Salary
+FROM Employee
+WHERE Job_title = 'Manager'
+AND TIMESTAMPDIFF(YEAR, Hire_date, CURDATE()) > 15;
+
+
+Question:
+
+Problem Statement 15 (JOINS & SUBQUERIES USING MYSQL)
+
+Consider Following Schema:
+Employee (Employee_id, First_name, Last_name, Hire_date, Salary, Job_title, Manager_id, department_id)
+Departments (Department_id, Department_name, Manager_id, Location_id)
+Locations (Location_id, Street_address, Postal_code, city, state, Country_id)
+Manager (Manager_id, Manager_name)
+
+Create the tables with referential integrity. Solve following queries using joins and subqueries.
+
+---------------------------------------------------------------------
+
+CREATE TABLES:
+
+CREATE TABLE Locations (
+  Location_id INT PRIMARY KEY,
+  Street_address VARCHAR(150),
+  Postal_code VARCHAR(20),
+  city VARCHAR(100),
+  state VARCHAR(100),
+  Country_id VARCHAR(10)
+);
+
+CREATE TABLE Manager (
+  Manager_id INT PRIMARY KEY,
+  Manager_name VARCHAR(100)
+);
+
+CREATE TABLE Departments (
+  Department_id INT PRIMARY KEY,
+  Department_name VARCHAR(100),
+  Manager_id INT,
+  Location_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Location_id) REFERENCES Locations(Location_id)
+);
+
+CREATE TABLE Employee (
+  Employee_id INT PRIMARY KEY,
+  First_name VARCHAR(100),
+  Last_name VARCHAR(100),
+  Hire_date DATE,
+  Salary DECIMAL(10,2),
+  Job_title VARCHAR(100),
+  Manager_id INT,
+  Department_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Department_id) REFERENCES Departments(Department_id)
+);
+
+---------------------------------------------------------------------
+
+1. Salary > average + IT department:
+
+SELECT First_name, Last_name, Salary
+FROM Employee
+WHERE Salary > (SELECT AVG(Salary) FROM Employee)
+AND Department_id IN (
+  SELECT Department_id
+  FROM Departments
+  WHERE Department_name LIKE '%IT%'
+);
+
+---------------------------------------------------------------------
+
+2. Salary = minimum salary:
+
+SELECT First_name, Last_name, Salary
+FROM Employee
+WHERE Salary = (SELECT MIN(Salary) FROM Employee);
+
+---------------------------------------------------------------------
+
+3. Above department average salary:
+
+SELECT Employee_id, First_name, Last_name, Salary
+FROM Employee e
+WHERE Salary > (
+  SELECT AVG(Salary)
+  FROM Employee
+  WHERE Department_id = e.Department_id
+);
+
+---------------------------------------------------------------------
+
+4. Department name, manager name, city:
+
+SELECT d.Department_name, m.Manager_name, l.city
+FROM Departments d
+JOIN Manager m ON d.Manager_id = m.Manager_id
+JOIN Locations l ON d.Location_id = l.Location_id;
+
+---------------------------------------------------------------------
+
+5. Managers with experience > 15 years:
+
+SELECT First_name, Last_name, Hire_date, Salary
+FROM Employee
+WHERE Job_title = 'Manager'
+AND TIMESTAMPDIFF(YEAR, Hire_date, CURDATE()) > 15;
+
+---------------------------------------------------------------------
+
+
+Problem Statement 16 (PROCEDURES - BANK DB)
+
+Account(Account_No, Cust_Name, Balance, NoOfYears)
+Earned_Interest(Account_No, Interest_Amt)
+
+---------------------------------------------------------------------
+
+CREATE TABLES:
+
+CREATE TABLE Account (
+  Account_No INT PRIMARY KEY,
+  Cust_Name VARCHAR(100),
+  Balance DECIMAL(10,2),
+  NoOfYears INT
+);
+
+CREATE TABLE Earned_Interest (
+  Account_No INT,
+  Interest_Amt DECIMAL(10,2)
+);
+
+---------------------------------------------------------------------
+
+PROCEDURE (Simple Interest Calculation):
+
+DELIMITER //
+
+CREATE PROCEDURE CalcInterest(
+  IN p_account INT,
+  IN p_rate DECIMAL(5,2)
+)
+BEGIN
+  DECLARE si DECIMAL(10,2);
+  DECLARE amt DECIMAL(10,2);
+  DECLARE years INT;
+
+  SELECT Balance, NoOfYears
+  INTO amt, years
+  FROM Account
+WHERE Account_No = p_account;
+
+  SET si = (amt * p_rate * years) / 100;
+
+  INSERT INTO Earned_Interest VALUES (p_account, si);
+
+  SELECT * FROM Earned_Interest;
+END //
+
+DELIMITER ;
+
+---------------------------------------------------------------------
+
+
+Problem Statement 17 (FUNCTIONS - BANK DB)
+
+Account(Account_No, Cust_Name, Balance, NoOfYears)
+Earned_Interest(Account_No, Interest_Amt)
+
+---------------------------------------------------------------------
+
+FUNCTION (NOTE: MySQL functions cannot return tables; using SELECT-based function logic)
+
+DELIMITER //
+
+CREATE FUNCTION GetHighBalanceAccounts()
+RETURNS INT
+DETERMINISTIC
+BEGIN
+  DECLARE cnt INT;
+
+  SELECT COUNT(*)
+  INTO cnt
+  FROM Account
+  WHERE Balance > 50000;
+
+  RETURN cnt;
+END //
+
+DELIMITER ;
+
+---------------------------------------------------------------------
+
+ALTERNATE QUERY (actual requirement output form):
+
+SELECT *
+FROM Account
+WHERE Balance > 50000;
+
+Question:
+
+Problem Statement 20 (Triggers)
+
+Employee(emp_id, emp_name, salary, designation)
+Salary_Backup(emp_id, old_salary, new_salary, salary_difference)
+
+Create a Trigger to record salary change of the employee. Whenever salary is updated insert the details in Salary_Backup table.
+Create a Trigger that will prevent deleting the employee record having designation as CEO.
+
+---------------------------------------------------------------------
+
+CREATE TABLES:
+
+CREATE TABLE Employee (
+  emp_id INT PRIMARY KEY,
+  emp_name VARCHAR(100),
+  salary DECIMAL(10,2),
+  designation VARCHAR(50)
+);
+
+CREATE TABLE Salary_Backup (
+  emp_id INT,
+  old_salary DECIMAL(10,2),
+  new_salary DECIMAL(10,2),
+  salary_difference DECIMAL(10,2)
+);
+
+---------------------------------------------------------------------
+
+1. TRIGGER: RECORD SALARY CHANGE
+
+DELIMITER //
+
+CREATE TRIGGER trg_salary_update
+BEFORE UPDATE ON Employee
+FOR EACH ROW
+BEGIN
+  IF OLD.salary <> NEW.salary THEN
+    INSERT INTO Salary_Backup (
+      emp_id,
+      old_salary,
+      new_salary,
+      salary_difference
+    )
+    VALUES (
+      OLD.emp_id,
+      OLD.salary,
+      NEW.salary,
+      NEW.salary - OLD.salary
+    );
+  END IF;
+END //
+
+DELIMITER ;
+
+---------------------------------------------------------------------
+
+2. TRIGGER: PREVENT DELETE OF CEO
+
+DELIMITER //
+
+CREATE TRIGGER trg_prevent_ceo_delete
+BEFORE DELETE ON Employee
+FOR EACH ROW
+BEGIN
+  IF OLD.designation = 'CEO' THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Deletion not allowed for CEO';
+  END IF;
+END //
+
+DELIMITER ;
+
+
